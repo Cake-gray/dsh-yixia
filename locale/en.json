@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Yixia (Memory Box)",
-    "description": "v0.1.1: local BGE-small 24M Chinese semantic encoder + keyword hybrid; sensitive-data guard, low-trust recall, daily/production libraries; 52 settings; no personal data in the package."
-  }
-}
