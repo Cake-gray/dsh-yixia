@@ -1,0 +1,297 @@
+{
+  "model": "yixia-linear-ranker",
+  "version": 1,
+  "features": [
+    "coverage",
+    "tag",
+    "phrase",
+    "freshness",
+    "importance",
+    "usage",
+    "confidence"
+  ],
+  "weights": {
+    "coverage": 0.4708562342219538,
+    "tag": 0.075,
+    "phrase": 0.34414376577804623,
+    "freshness": 0.025,
+    "importance": 0.04,
+    "usage": 0.02,
+    "confidence": 0.025
+  },
+  "weightsRaw": {
+    "coverage": 0.4117124684439076,
+    "tag": 1.6412627364893016e-27,
+    "phrase": 0.5882875315560925,
+    "freshness": 0,
+    "importance": 0,
+    "usage": 0,
+    "confidence": 0
+  },
+  "priorFloorRatio": 0.5,
+  "meta": {
+    "trainedAt": "2026-11-28T00:00:00.000Z",
+    "seed": 20261128,
+    "repeat": 5,
+    "epochs": 300,
+    "trainingPairs": 57,
+    "holdoutMemories": 10,
+    "dataset": "内置合成语料（40 条）；查询为目标记忆片段，另加高频词难样本",
+    "caveat": "合成数据只用于调整已知特征的配比。单轮 20 多条查询的差异可能是噪声，所以看 repeat 的均值与胜率，不要只看某一轮。权重按手写值的 50% 设了先验下限，避免数据里少见的特征被压成 0。"
+  },
+  "metrics": {
+    "repeat": 5,
+    "meanOverall": {
+      "baselineHandWeights": {
+        "mrr": 0.9783,
+        "recall1": 0.97,
+        "recall3": 0.99
+      },
+      "trainedWeights": {
+        "mrr": 0.9783,
+        "recall1": 0.97,
+        "recall3": 0.99
+      }
+    },
+    "perRun": [
+      {
+        "seed": 20261128,
+        "easy": {
+          "baseline": {
+            "queries": 20,
+            "mrr": 1,
+            "recall1": 1,
+            "recall3": 1
+          },
+          "trained": {
+            "queries": 20,
+            "mrr": 1,
+            "recall1": 1,
+            "recall3": 1
+          },
+          "queries": 20
+        },
+        "hard": {
+          "baseline": {
+            "queries": 0,
+            "mrr": 0,
+            "recall1": 0,
+            "recall3": 0
+          },
+          "trained": {
+            "queries": 0,
+            "mrr": 0,
+            "recall1": 0,
+            "recall3": 0
+          },
+          "queries": 0
+        },
+        "overall": {
+          "baseline": {
+            "queries": 20,
+            "mrr": 1,
+            "recall1": 1,
+            "recall3": 1
+          },
+          "trained": {
+            "queries": 20,
+            "mrr": 1,
+            "recall1": 1,
+            "recall3": 1
+          }
+        }
+      },
+      {
+        "seed": 20269047,
+        "easy": {
+          "baseline": {
+            "queries": 20,
+            "mrr": 1,
+            "recall1": 1,
+            "recall3": 1
+          },
+          "trained": {
+            "queries": 20,
+            "mrr": 1,
+            "recall1": 1,
+            "recall3": 1
+          },
+          "queries": 20
+        },
+        "hard": {
+          "baseline": {
+            "queries": 0,
+            "mrr": 0,
+            "recall1": 0,
+            "recall3": 0
+          },
+          "trained": {
+            "queries": 0,
+            "mrr": 0,
+            "recall1": 0,
+            "recall3": 0
+          },
+          "queries": 0
+        },
+        "overall": {
+          "baseline": {
+            "queries": 20,
+            "mrr": 1,
+            "recall1": 1,
+            "recall3": 1
+          },
+          "trained": {
+            "queries": 20,
+            "mrr": 1,
+            "recall1": 1,
+            "recall3": 1
+          }
+        }
+      },
+      {
+        "seed": 20276966,
+        "easy": {
+          "baseline": {
+            "queries": 20,
+            "mrr": 1,
+            "recall1": 1,
+            "recall3": 1
+          },
+          "trained": {
+            "queries": 20,
+            "mrr": 1,
+            "recall1": 1,
+            "recall3": 1
+          },
+          "queries": 20
+        },
+        "hard": {
+          "baseline": {
+            "queries": 0,
+            "mrr": 0,
+            "recall1": 0,
+            "recall3": 0
+          },
+          "trained": {
+            "queries": 0,
+            "mrr": 0,
+            "recall1": 0,
+            "recall3": 0
+          },
+          "queries": 0
+        },
+        "overall": {
+          "baseline": {
+            "queries": 20,
+            "mrr": 1,
+            "recall1": 1,
+            "recall3": 1
+          },
+          "trained": {
+            "queries": 20,
+            "mrr": 1,
+            "recall1": 1,
+            "recall3": 1
+          }
+        }
+      },
+      {
+        "seed": 20284885,
+        "easy": {
+          "baseline": {
+            "queries": 20,
+            "mrr": 0.925,
+            "recall1": 0.9,
+            "recall3": 0.95
+          },
+          "trained": {
+            "queries": 20,
+            "mrr": 0.925,
+            "recall1": 0.9,
+            "recall3": 0.95
+          },
+          "queries": 20
+        },
+        "hard": {
+          "baseline": {
+            "queries": 0,
+            "mrr": 0,
+            "recall1": 0,
+            "recall3": 0
+          },
+          "trained": {
+            "queries": 0,
+            "mrr": 0,
+            "recall1": 0,
+            "recall3": 0
+          },
+          "queries": 0
+        },
+        "overall": {
+          "baseline": {
+            "queries": 20,
+            "mrr": 0.925,
+            "recall1": 0.9,
+            "recall3": 0.95
+          },
+          "trained": {
+            "queries": 20,
+            "mrr": 0.925,
+            "recall1": 0.9,
+            "recall3": 0.95
+          }
+        }
+      },
+      {
+        "seed": 20292804,
+        "easy": {
+          "baseline": {
+            "queries": 20,
+            "mrr": 0.9667,
+            "recall1": 0.95,
+            "recall3": 1
+          },
+          "trained": {
+            "queries": 20,
+            "mrr": 0.9667,
+            "recall1": 0.95,
+            "recall3": 1
+          },
+          "queries": 20
+        },
+        "hard": {
+          "baseline": {
+            "queries": 0,
+            "mrr": 0,
+            "recall1": 0,
+            "recall3": 0
+          },
+          "trained": {
+            "queries": 0,
+            "mrr": 0,
+            "recall1": 0,
+            "recall3": 0
+          },
+          "queries": 0
+        },
+        "overall": {
+          "baseline": {
+            "queries": 20,
+            "mrr": 0.9667,
+            "recall1": 0.95,
+            "recall3": 1
+          },
+          "trained": {
+            "queries": 20,
+            "mrr": 0.9667,
+            "recall1": 0.95,
+            "recall3": 1
+          }
+        }
+      }
+    ],
+    "trainedWins": 0,
+    "trainedLosses": 0,
+    "ties": 5
+  }
+}

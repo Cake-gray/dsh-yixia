@@ -1,0 +1,11 @@
+/node_modules/
+/train-*.log
+/prepare-*.log
+/data/
+*.tgz
+*.sqlite
+*.sqlite-*
+*.key
+*.tmp-*
+.env
+.gh_token
