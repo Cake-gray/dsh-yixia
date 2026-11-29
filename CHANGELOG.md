@@ -1,5 +1,40 @@
 # 变更日志
 
+## 0.1.5 测试版（2026-11-29）
+
+### 检索
+
+- 混合检索明确为一个混合分：`semanticWeight × BGE 语义分 + (1-semanticWeight) × 关键词分`，默认 0.65/0.35；门槛 `searchMinScore` 默认 **0.4**，不再把大量弱相关记忆弹出来。
+- `memory_search` 的 `minScore` 默认改用 `searchMinScore`（0.4），仍可手动覆盖。
+- 自动召回日常/生产的最低混合分也统一到 0.4。
+
+### 让 AI 真的会用
+
+- 系统提示词改成“先搜再答 / 先搜再存”的硬规则：用户说“记得/上次/我的偏好/我让你记住/继续那个”或涉及个人上下文时，必须先 `memory_search`；不搜就答视为违规。
+- 用户说“记住/以后/我喜欢/我决定”时，先 `memory_search` 查重再 `memory_save`。
+- 明确文件/图片流程：`memory_save.attachments` 保存，`memory_attachment` 取回路径。
+- 提示词只带用法，不带任何个人信息。
+
+### 文件/图片
+
+- 记忆可带附件（文件/图片），附件按库加密层数加密后存 SQLite。
+- 新增 `memory_attachment`：解密写回本地路径，图片可用图片工具打开。
+- 默认单条 5 个附件、单个 10MB；`maxAttachmentsPerMemory` / `maxAttachmentBytes` 可调。
+- 搜索/保存结果带附件元数据；删除记忆级联删除附件；JSON 导出可选 `includeAttachments`。
+
+### 版本与规模
+
+- 版本 `0.1.5-test`，显示“0.1.5 测试版”；带 v 的才是正式版，测试版不叫 v。
+- Config 52 → 55（新增 `searchMinScore`、`maxAttachmentsPerMemory`、`maxAttachmentBytes`）。
+- 工具 9 → 10（新增 `memory_attachment`）。
+- 测试 75 → 77。
+- 数据库结构 v4 → v5（新增 attachments 表，自动迁移）。
+
+### 隐私
+
+- 安装包仍不含数据库、key、真实记忆、设备路径、账号、邮箱；附件只存在用户本机数据库。
+- 初始安装不写任何“示例记忆”，系统提示词只含用法。
+
 ## 0.1.1（2026-11-28）
 
 ### 语义检索

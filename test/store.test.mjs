@@ -135,7 +135,7 @@ test('fingerprint 对空白差异稳定；parseTags 容错', () => {
   assert.deepEqual(parseTags('["a","b"]'), ['a', 'b'])
 })
 
-test('v1 → v4 迁移：补列、建默认库、保留旧数据', async () => {
+test('v1 → v5 迁移：补列、建默认库、保留旧数据', async () => {
   const { DatabaseSync } = await import('node:sqlite')
   const file = join(root, 'migrate', 'memory.sqlite')
   mkdirSync(join(root, 'migrate'), { recursive: true })
@@ -150,7 +150,7 @@ test('v1 → v4 迁移：补列、建默认库、保留旧数据', async () => {
     .run('旧版本的记忆：用户喜欢火锅', 'abc', 'preference', '["饮食"]', 4, 'tool', Date.now() - 1000, Date.now() - 1000)
   db.close()
   const store = new MemoryStore(file).open()
-  assert.equal(store.schemaVersion, 4)
+  assert.equal(store.schemaVersion, 5)
   assert.equal(store.count(), 1)
   const row = store.get(1)
   assert.equal(row.content, '旧版本的记忆：用户喜欢火锅')
@@ -242,7 +242,7 @@ test('迁移前自动备份 v1 库', async () => {
   db.prepare('INSERT INTO memories (content, norm_hash, kind, tags, importance, source, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run('旧数据', 'x', 'fact', '[]', 3, 'tool', Date.now(), Date.now())
   db.close()
   const store = new MemoryStore(file, { autoBackupBeforeMigration: true }).open()
-  assert.equal(store.schemaVersion, 4)
+  assert.equal(store.schemaVersion, 5)
   assert.ok(store.backupPath && existsSync(store.backupPath))
   store.close()
 })

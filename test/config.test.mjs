@@ -21,9 +21,9 @@ function harness(config = {}) {
 
 const val = (field) => (field !== null && typeof field === 'object' && typeof field.get === 'function' ? field.get() : field)
 
-test('Config 共 52 个字段，默认日常 + 低可信', () => {
+test('Config 共 55 个字段，默认日常 + 低可信', () => {
   const parsed = Config({})
-  assert.equal(Object.keys(parsed).length, 52)
+  assert.equal(Object.keys(parsed).length, 55)
   assert.equal(val(parsed.mode), 'daily')
   assert.equal(val(parsed.trustLevel), 'low')
   assert.equal(val(parsed.recallTrigger), 'auto')

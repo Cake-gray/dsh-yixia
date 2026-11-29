@@ -1,12 +1,13 @@
-# 忆匣（dsh-yixia）· v0.1.1 正式版
+# 忆匣（dsh-yixia）· 0.1.5 测试版
 
 > 一个只在“需要回忆”时才打开的记忆匣。
-> **v0.1.1 正式版**：本地 BGE-small 24M 中文语义编码器（WASM，离线）+ 关键词混合检索；写入前敏感信息检查、记忆健康检查；9 个工具、52 项设置、75 个测试。安装包约 36MB，不含数据库、key、个人记忆或路径。
+> **0.1.5 测试版**：本地 BGE-small 24M 中文语义编码器（WASM，离线）+ 关键词混合检索；写入前敏感信息检查、记忆健康检查；10 个工具、55 项设置、77 个测试。安装包约 36MB，不含数据库、key、个人记忆或路径。
+> 记忆可以带文件/图片；工具默认混合门槛 0.4；系统提示词会强制用户在问“记得”时先搜再答。
 > 它记得住偏好、决定、经验与待办，但**默认不相信自己记得的东西**：记忆是低可信线索，当前对话永远优先。
 
-- 版本：`0.1.1`（正式版）
+- 版本：`0.1.5-test`（测试版；带 v 的才是正式版）
 - 包名：`dsh-yixia`（插件行 id：`yixia`）
-- 目录：`<你的插件目录>/v0.1.1/`（本仓库不绑定某台设备的路径）
+- 目录：`<你的插件目录>/0.1.5测试/`（本仓库不绑定某台设备的路径）
 - 许可证：MIT
 - 运行环境：DSH `0.2.1-rc.5`（peer `>=0.2.1-rc.1 <0.3.0-0`）、Node `>=22.13`
 
@@ -27,7 +28,7 @@
 
 上一版出过一次真实事故：记忆里存着“版本号是 v1.0.1 测试版”，而用户在后续对话里改口说“这是 v1.0.1 正式版 / 干脆叫 v1.0.2”。旧版把这些版本状态当成普通事实反复注入，模型分不清哪句是用户现在说的、哪句是记忆里的旧话，最后把版本号搞混了。
 
-v0.1.1 从多个层面堵住这个洞：
+0.1.5-test 从多个层面堵住这个洞：
 
 - **自动召回默认只在“往事线索”时发生**：日常模式检测“上次/上回/之前/以前/记得/回忆/继续/上次那个”等词；没有线索就不注入。生产模式默认关闭自动召回（`recallTrigger=off`）。
 - **排除易过时标签**：带 `版本/version/发布/release/状态/status` 标签的记忆不会自动召回（手动搜索仍可找到）。旧版本、旧发布、旧状态不再有机会污染当前对话。
@@ -99,7 +100,7 @@ v0.1.1 从多个层面堵住这个洞：
 
 ### 5.4 旧数据
 
-- v1/v2/v3 旧库自动迁移到结构 v4（补 `library_id/enc/chars/confidence/pinned/muted/review_at`）。
+- v1/v2/v3/v4 旧库自动迁移到结构 v5（补 `library_id/enc/chars/confidence/pinned/muted/review_at`）。
 - `autoEncryptLegacy` 默认开启：打开旧库时把明文旧条目按各自库默认层数加密。
 - 带“版本/发布/状态”标签的旧条目会自动静音。
 
@@ -133,7 +134,8 @@ v0.1.1 从多个层面堵住这个洞：
 - **本地 BGE-small-zh-v1.5**：24M 参数的预训练中文句子编码器，512 维；int8 ONNX 约 23MB。
 - 通过 vendored `transformers.js` + `onnxruntime-web`（WASM）在本机运行，**不联网、无原生依赖**。
 - **全库向量扫描**：不再只重排关键词候选；零词交集的记忆也能被语义分捞出来。
-- **混合打分**：默认 `0.65 × 语义 + 0.35 × 关键词`，可用 `semanticWeight` 调整。
+- **混合打分**：默认 `0.65 × 语义 + 0.35 × 关键词`，可用 `semanticWeight` 调整；`minScore` 默认 **0.4**，直接过滤弱相关的混合结果。
+- **先搜再答**：系统提示词把“记得/上次/我的偏好/我让你记住”等触发词写成必须调用 `memory_search`；不搜就答个人问题视为违反规则。
 - **通用语义别名**：机器→电脑/主机/机箱、上下班→通勤、毛孩子→宠物/猫、敲键盘→写代码、屏幕→显示器、热→火锅。人工维护的小词表，不是模型。
 - 首次检索会把当前模式可用库的正文编码进内存索引；库越大第一次越慢，之后走缓存，写入/修改的条目会重新编码。
 - 模型缺失/损坏/加载失败时自动回落到纯关键词，不影响插件启动。
@@ -150,10 +152,18 @@ v0.1.1 从多个层面堵住这个洞：
 
 ---
 
-## 八、九个工具
+### 七点一、记忆可以带文件/图片
+
+- `memory_save` 新增 `attachments: [{ path: "/sdcard/.../x.png" }]`；附件按库的加密层数加密后存 SQLite。
+- `memory_search` 结果带附件元数据（id/name/mime/size）；`memory_attachment` 把附件解密写回本地路径，图片再用图片工具打开。
+- 默认单条最多 5 个附件、单个 10MB；可调 `maxAttachmentsPerMemory` / `maxAttachmentBytes`。
+- 附件名和正文一起参与检索；附件内容本身不 OCR、不解析（图片只按文件名/说明匹配）。
+- 导出默认只带附件元数据；JSON 可 `includeAttachments=true` 带 base64（明文，慎分享）。
+
+## 八、十个工具
 
 1. `memory_save`：写入正文、类型、标签、重要度、置信度、置顶、静音、复核天数、库。
-2. `memory_search`：关键词/标签检索，支持 kind/library/tags/minImportance/minConfidence/includeMuted；返回 score 与命中词数。
+2. `memory_search`：本地 BGE 语义 + 关键词混合检索；返回混合 score；默认门槛 0.4；支持 kind/library/tags/minImportance/minConfidence/includeMuted。
 3. `memory_update`：改正文/类型/标签/重要度/置信度/置顶/静音/复核/换库；改正文或换库会按目标库层数重加密。
 4. `memory_forget`：永久删除（只能删当前模式 AI 可用库里的条目）。
 5. `memory_stats`：模式、结构版本、加密/置顶/静音/待复核、库分布、标签。
@@ -161,12 +171,13 @@ v0.1.1 从多个层面堵住这个洞：
 7. `memory_export`：Markdown / JSON / 灰文。
 8. `memory_library`：库管理（list/create/update/delete）。
 9. `memory_health`：健康检查——过期/静音/待复核/低置信/无标签/含敏感信息，以及近似重复（可能就是冲突或冗余）的记忆对。只按可判定规则统计，不做语义判断。
+10. `memory_attachment`：取回文件/图片附件，解密写到本地 path；图片再用图片工具打开。
 
 所有工具都受严格模式隔离与 AI 库名单约束。
 
 ---
 
-## 九、52 项设置（摘要）
+## 九、55 项设置（摘要）
 
 | 类别 | 关键设置 |
 | --- | --- |
@@ -178,7 +189,8 @@ v0.1.1 从多个层面堵住这个洞：
 | 保存/去重 | `defaultKind`、`saveImportance`、`dedupe`、`similarityThreshold`、`maxContentChars` |
 | 检索 | `searchDefaultLimit`、`fuzzySearch`、`synonymExpansion`、`synonyms`、`useTrainedRanker` |
 | 安全 | `sensitiveGuard`（block/warn/off） |
-| 语义 | `semanticSearch`（on/off）、`semanticWeight`（默认 0.65） |
+| 语义 | `semanticSearch`（on/off）、`semanticWeight`（默认 0.65）、`searchMinScore`（默认 0.4） |
+| 附件 | `maxAttachmentsPerMemory`（默认 5）、`maxAttachmentBytes`（默认 10MB） |
 | 维护 | `maxMemories`、`pruneProtectImportance`、`exportDir`、`enableCommands`、`logLevel`、`autoTagMode`、`modeTagBoost`、`guidance` |
 
 全部字段 volatile：设置页保存即生效，不重启、不重建数据库连接。
@@ -259,7 +271,7 @@ node tools/memctl.mjs decode --key memory.key --file memory.huiwen --out plain.j
 
 ## 十二、安装与目录
 
-- 安装包：`dsh-yixia-0.1.1.tgz`（本仓库 Release 附件；模型已打包，不需要额外下载或构建）
+- 安装包：`dsh-yixia-0.1.5-test.tgz`（本仓库 Release 附件；模型已打包，不需要额外下载或构建）
 - 目录：解压/安装到 DSH 的插件目录即可，本仓库不包含某台设备的绝对路径
 - 运行时：`<DSH_HOME>/profiles/android/node_modules/dsh-yixia/`
 - 插件行 id：`yixia`
@@ -276,13 +288,13 @@ node tools/memctl.mjs decode --key memory.key --file memory.huiwen --out plain.j
 - v1.0.x 的配置字段名保留（本版新增字段有默认值）；旧工具参数兼容，输出只增字段。
 - 加密层数写在信封头，改配置不破坏旧数据；只有换 key 才会导致旧密文不可读。
 - 服务可选：`systemPrompt`、`commands`、`settings` 缺失时自动降级。
-- 已用 v1 结构样本库做迁移验证：结构 v4、旧数据保留、版本类记忆静音。
+- 已用 v1 结构样本库做迁移验证：结构 v5、旧数据保留、版本类记忆静音。
 
 ---
 
 ## 十四、性能与测试
 
-- 75 个自动化测试：库/模式隔离、加密解密、迁移、去重、置顶/置信/静音/复核/回顾、同义词、自动召回触发/预算/排除标签、工具输出 schema、命令；另加敏感信息检测、健康报告、排序权重与训练可复现性。
+- 77 个自动化测试：库/模式隔离、加密解密、迁移、去重、置顶/置信/静音/复核/回顾、同义词、自动召回触发/预算/排除标签、工具输出 schema、命令；另加敏感信息检测、健康报告、排序权重与训练可复现性。
 - 训练脚本可复现：同一种子两次训练的权重与指标完全一致（有测试守着这一点）。
 - 检索行缓存：5000 条热检索仍在十几毫秒级（v1.0.1 实测 93.94ms → 12.11ms）；本版增加置信度/置顶计算，开销很小。
 - 加密成本：每条正文按层数加密；生产 10 层适合高端设备，日常 2 层优先速度。
@@ -302,7 +314,7 @@ node tools/memctl.mjs decode --key memory.key --file memory.huiwen --out plain.j
 - **原子导出**：先写 `.tmp-pid` 再 rename，避免半截文件；导出文件权限 0600（POSIX）。
 - **安全删除**：`PRAGMA secure_delete=ON`，减少已删除内容的残留。
 - **key 创建**：`wx` 原子创建，双进程同时首次启动不会互相覆盖。
-- **v0.1.1 的边界**：新增敏感检查、健康检查；数据库结构仍为 v4，不宣称这些能力能替代真正的安全边界或语义检索。
+- **0.1.5-test 的边界**：新增敏感检查、健康检查；数据库结构仍为 v4，不宣称这些能力能替代真正的安全边界或语义检索。
 
 详细：`docs/跨平台.md`、`docs/安全说明.md`。
 发布物边界：`PRIVACY.md`。
@@ -341,7 +353,7 @@ node tools/memctl.mjs decode --key memory.key --file memory.huiwen --out plain.j
 - **多库管理仍是工具/命令级**：没有专门的图形化管理页。
 - **未做导入 GUI**：JSON/memctl 导入是命令行。
 - **导出是明文**：`json` / `markdown` 导出即解密（已加提示与 `includeContent=false` 选项），只有 `huiwen` 是密文。
-- **敏感信息检查只是模式匹配**（v0.1.1 新增）：能拦住“密码：xxx”“sk-xxx”“验证码 123456”这类手滑，会漏也会误杀，不能当安全边界；密码本就不该放进记忆。
+- **敏感信息检查只是模式匹配**（0.1.5-test 新增）：能拦住“密码：xxx”“sk-xxx”“验证码 123456”这类手滑，会漏也会误杀，不能当安全边界；密码本就不该放进记忆。
 - **没有真正的冲突检测**：`memory_health` 只能按字符相似度找出"像但没合并"的条目，理解不了"这两条说的不是一回事"。矛盾时仍按分数一起返回，判断责任在模型。
 - **训练出的排序权重没有实测收益**：见 18.5 节。它是可复现的研究性产物，不是性能提升。
 
@@ -351,7 +363,7 @@ node tools/memctl.mjs decode --key memory.key --file memory.huiwen --out plain.j
 
 ## 十八点五、关于"训练出来的排序模型"
 
-v0.1.1 里确实带了一个训练出来的模型，先把话说清楚它是什么：
+0.1.5-test 里确实带了一个训练出来的模型，先把话说清楚它是什么：
 
 - 它是 **7 维线性排序权重**，不是语言模型，参数量 7 个。
 - 训练脚本：`node tools/train-ranker.mjs`，产物 `lib/ranker-weights.json`，随包发布。
@@ -407,7 +419,7 @@ v0.1.1 里确实带了一个训练出来的模型，先把话说清楚它是什�
 - 长尾/精确型号仍可能失败；首次索引慢；模型 23MB。
 
 ## 十九、设置逐项说明
-## 十九、设置逐项说明（52 项）
+## 十九、设置逐项说明（55 项）
 
 | 字段 | 默认 | 说明 |
 | --- | --- | --- |
@@ -504,7 +516,7 @@ v0.1.1 里确实带了一个训练出来的模型，先把话说清楚它是什�
 - `memory_recap` 返回被静音隐藏的条数；`memory_export` 支持 `includeContent=false` 与明文提示。
 - 语义检索改用本地 BGE-small（24M）预训练编码器 + 全库向量 + 关键词混合；从零训练的 49.92M 词向量实验因零词交集失败未随包发布。
 - 可选可训练排序权重，默认关闭；实测无明显收益，如实保留。
-- 52 项设置、9 个工具、75 个测试；安装包不含模型，开箱即用（关键词检索）。
+- 55 项设置、10 个工具、77 个测试；安装包不含模型，开箱即用（关键词检索）。
 - 训练语料与权重已去除个人示例，只保留公开语料与通用合成句。
 ### 0.1.0（2026-11-28）· 忆匣正式版
 

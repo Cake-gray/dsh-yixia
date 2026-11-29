@@ -47,14 +47,14 @@ test.after(() => {
 
 test('插件名、版本与 Config 默认值', () => {
   assert.equal(name, 'dsh-yixia')
-  assert.equal(version, '0.1.1')
+  assert.equal(version, '0.1.5-test')
   const parsed = Config({})
-  assert.equal(Object.keys(parsed).length, 52)
+  assert.equal(Object.keys(parsed).length, 55)
 })
 
-test('注册 9 个工具、系统提示词与命令', () => {
+test('注册 10 个工具、系统提示词与命令', () => {
   const h = harness()
-  assert.deepEqual([...h.tools.keys()].sort(), ['memory_export', 'memory_forget', 'memory_health', 'memory_library', 'memory_recap', 'memory_save', 'memory_search', 'memory_stats', 'memory_update'])
+  assert.deepEqual([...h.tools.keys()].sort(), ['memory_attachment', 'memory_export', 'memory_forget', 'memory_health', 'memory_library', 'memory_recap', 'memory_save', 'memory_search', 'memory_stats', 'memory_update'])
   assert.equal(h.sections.length, 1)
   assert.ok(h.sections[0].text().includes('低可信'))
   assert.equal(h.commands.length, 1)
@@ -245,7 +245,7 @@ test('迁移 v1 旧库并保留数据', async () => {
   db.close()
   const h = harness({ storePath: file, keyPath: join(dir, 'memory.key') })
   const stats = await h.tools.get('memory_stats').execute({}, exec())
-  assert.equal(stats.schemaVersion, 4)
+  assert.equal(stats.schemaVersion, 5)
   assert.equal(stats.total, 1)
   const found = await h.tools.get('memory_search').execute({ query: '火锅' }, exec())
   assert.equal(found.count, 1)
